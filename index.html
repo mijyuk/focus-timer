@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Simple Pomodoro timer for focused work. No signup required.">
+    <title>Focus Timer - Simple Pomodoro Timer</title>
+    <style>
+        /* CSS Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 600px;
+            width: 100%;
+            margin: auto;
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem 1.5rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        /* Header */
+        h1 {
+            text-align: center;
+            font-size: 1.75rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline {
+            text-align: center;
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Mode Selection */
+        .mode-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #666;
+        }
+
+        .mode-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            border-color: #667eea;
+            color: white;
+        }
+
+        .mode-btn:focus {
+            outline: 3px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        /* Timer Display */
+        .timer-display {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .timer {
+            font-size: 5rem;
+            font-weight: 700;
+            color: #667eea;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.05em;
+        }
+
+        @media (max-width: 480px) {
+            .timer {
+                font-size: 3.5rem;
+            }
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            min-width: 120px;
+            min-height: 44px;
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+        }
+
+        .start-btn {
+            background: #10b981;
+        }
+
+        .start-btn:hover {
+            background: #059669;
+        }
+
+        .pause-btn {
+            background: #f59e0b;
+        }
+
+        .pause-btn:hover {
+            background: #d97706;
+        }
+
+        .reset-btn {
+            background: #ef4444;
+        }
+
+        .reset-btn:hover {
+            background: #dc2626;
+        }
+
+        .control-btn:focus {
+            outline: 3px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Session Counter */
+        .session-counter {
+            text-align: center;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .session-counter h2 {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+
+        .session-count {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        /* Sound Toggle */
+        .sound-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .sound-toggle label {
+            font-size: 0.95rem;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .sound-toggle input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        /* About & Privacy */
+        .info-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .info-section h3 {
+            font-size: 1.1rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-section p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .privacy-notice {
+            background: #f0fdf4;
+            border-left: 4px solid #10b981;
+            padding: 1rem;
+            border-radius: 0.25rem;
+            font-size: 0.85rem;
+            color: #065f46;
+            line-height: 1.5;
+        }
+
+        .privacy-notice strong {
+            display: block;
+            margin-bottom: 0.25rem;
+            color: #047857;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.85rem;
+        }
+
+        /* Status message */
+        .status {
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            color: #666;
+            min-height: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Focus Timer</h1>
+        <p class="tagline">Simple Pomodoro timer for focused work</p>
+
+        <!-- Mode Selection -->
+        <div class="mode-selector" role="radiogroup" aria-label="Timer mode selection">
+            <button class="mode-btn active" data-mode="focus" role="radio" aria-checked="true">
+                Focus (25:00)
+            </button>
+            <button class="mode-btn" data-mode="short" role="radio" aria-checked="false">
+                Short Break (5:00)
+            </button>
+            <button class="mode-btn" data-mode="long" role="radio" aria-checked="false">
+                Long Break (15:00)
+            </button>
+        </div>
+
+        <!-- Timer Display -->
+        <div class="timer-display">
+            <div class="timer" role="timer" aria-live="polite" aria-atomic="true">25:00</div>
+            <div class="status" aria-live="polite"></div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="control-btn start-btn" id="startBtn" aria-label="Start timer">Start</button>
+            <button class="control-btn pause-btn" id="pauseBtn" disabled aria-label="Pause timer">Pause</button>
+            <button class="control-btn reset-btn" id="resetBtn" aria-label="Reset timer">Reset</button>
+        </div>
+
+        <!-- Session Counter -->
+        <div class="session-counter">
+            <h2>Sessions Completed Today</h2>
+            <div class="session-count" aria-live="polite">0</div>
+        </div>
+
+        <!-- Sound Toggle -->
+        <div class="sound-toggle">
+            <input type="checkbox" id="soundToggle" aria-label="Enable sound notification">
+            <label for="soundToggle">Enable sound notification</label>
+        </div>
+
+        <!-- About Section -->
+        <div class="info-section">
+            <h3>About</h3>
+            <p>Focus Timer helps you work in focused intervals using the Pomodoro Technique. Perfect for students, developers, and anyone who wants to improve concentration.</p>
+
+            <!-- Privacy Notice -->
+            <div class="privacy-notice" role="complementary" aria-label="Privacy information">
+                <strong>Privacy Notice:</strong>
+                No account required. No data collection. No tracking.<br>
+                All your data stays on your device.
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Focus Timer. Made with focus.</p>
+    </footer>
+
+    <script>
+        // Timer modes configuration (in seconds)
+        const MODES = {
+            focus: 25 * 60,
+            short: 5 * 60,
+            long: 15 * 60
+        };
+
+        // State management
+        let currentMode = 'focus';
+        let timeRemaining = MODES[currentMode];
+        let isRunning = false;
+        let timerInterval = null;
+        let sessionCount = 0;
+
+        // DOM elements
+        const timerDisplay = document.querySelector('.timer');
+        const statusDisplay = document.querySelector('.status');
+        const modeButtons = document.querySelectorAll('.mode-btn');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const sessionCountDisplay = document.querySelector('.session-count');
+        const soundToggle = document.getElementById('soundToggle');
+
+        // Initialize app on page load
+        function init() {
+            loadState();
+            updateDisplay();
+            attachEventListeners();
+            checkMidnightReset();
+        }
+
+        // Load saved state from localStorage
+        function loadState() {
+            const savedState = localStorage.getItem('focusTimerState');
+            if (savedState) {
+                const state = JSON.parse(savedState);
+                currentMode = state.mode || 'focus';
+                timeRemaining = state.timeRemaining || MODES[currentMode];
+                sessionCount = state.sessionCount || 0;
+
+                // Check if we need to reset session count (new day)
+                const lastDate = state.lastDate;
+                const today = new Date().toDateString();
+                if (lastDate !== today) {
+                    sessionCount = 0;
+                }
+
+                // Update UI to match loaded state
+                modeButtons.forEach(btn => {
+                    if (btn.dataset.mode === currentMode) {
+                        btn.classList.add('active');
+                        btn.setAttribute('aria-checked', 'true');
+                    } else {
+                        btn.classList.remove('active');
+                        btn.setAttribute('aria-checked', 'false');
+                    }
+                });
+            }
+
+            // Load sound preference
+            const soundEnabled = localStorage.getItem('soundEnabled');
+            soundToggle.checked = soundEnabled === 'true';
+        }
+
+        // Save current state to localStorage
+        function saveState() {
+            const state = {
+                mode: currentMode,
+                timeRemaining: timeRemaining,
+                sessionCount: sessionCount,
+                lastDate: new Date().toDateString()
+            };
+            localStorage.setItem('focusTimerState', JSON.stringify(state));
+        }
+
+        // Check if it's past midnight and reset session count
+        function checkMidnightReset() {
+            const savedState = localStorage.getItem('focusTimerState');
+            if (savedState) {
+                const state = JSON.parse(savedState);
+                const lastDate = state.lastDate;
+                const today = new Date().toDateString();
+                if (lastDate && lastDate !== today) {
+                    sessionCount = 0;
+                    sessionCountDisplay.textContent = sessionCount;
+                    saveState();
+                }
+            }
+        }
+
+        // Format time as mm:ss
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // Update timer display
+        function updateDisplay() {
+            timerDisplay.textContent = formatTime(timeRemaining);
+            sessionCountDisplay.textContent = sessionCount;
+        }
+
+        // Start timer
+        function startTimer() {
+            if (isRunning) return;
+
+            isRunning = true;
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+            statusDisplay.textContent = 'Timer running...';
+
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateDisplay();
+                saveState();
+
+                if (timeRemaining <= 0) {
+                    completeSession();
+                }
+            }, 1000);
+        }
+
+        // Pause timer
+        function pauseTimer() {
+            if (!isRunning) return;
+
+            isRunning = false;
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            statusDisplay.textContent = 'Timer paused';
+
+            clearInterval(timerInterval);
+            saveState();
+        }
+
+        // Reset timer
+        function resetTimer() {
+            pauseTimer();
+            timeRemaining = MODES[currentMode];
+            updateDisplay();
+            statusDisplay.textContent = '';
+            saveState();
+        }
+
+        // Complete session (timer reaches zero)
+        function completeSession() {
+            pauseTimer();
+
+            // Increment session count only for focus mode
+            if (currentMode === 'focus') {
+                sessionCount++;
+                sessionCountDisplay.textContent = sessionCount;
+            }
+
+            statusDisplay.textContent = 'Session complete!';
+
+            // Play sound if enabled
+            if (soundToggle.checked) {
+                playNotificationSound();
+            }
+
+            // Reset timer for current mode
+            timeRemaining = MODES[currentMode];
+            updateDisplay();
+            saveState();
+        }
+
+        // Play notification sound using Web Audio API
+        function playNotificationSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                console.error('Could not play sound:', e);
+            }
+        }
+
+        // Change timer mode
+        function changeMode(mode) {
+            if (isRunning) {
+                pauseTimer();
+            }
+
+            currentMode = mode;
+            timeRemaining = MODES[mode];
+            updateDisplay();
+            statusDisplay.textContent = '';
+
+            // Update active state
+            modeButtons.forEach(btn => {
+                if (btn.dataset.mode === mode) {
+                    btn.classList.add('active');
+                    btn.setAttribute('aria-checked', 'true');
+                } else {
+                    btn.classList.remove('active');
+                    btn.setAttribute('aria-checked', 'false');
+                }
+            });
+
+            saveState();
+        }
+
+        // Attach event listeners
+        function attachEventListeners() {
+            startBtn.addEventListener('click', startTimer);
+            pauseBtn.addEventListener('click', pauseTimer);
+            resetBtn.addEventListener('click', resetTimer);
+
+            modeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    changeMode(btn.dataset.mode);
+                });
+            });
+
+            soundToggle.addEventListener('change', () => {
+                localStorage.setItem('soundEnabled', soundToggle.checked);
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                // Space bar to start/pause
+                if (e.code === 'Space' && e.target.tagName !== 'BUTTON') {
+                    e.preventDefault();
+                    if (isRunning) {
+                        pauseTimer();
+                    } else {
+                        startTimer();
+                    }
+                }
+                // R key to reset
+                if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey) {
+                    resetTimer();
+                }
+            });
+        }
+
+        // Initialize app
+        init();
+    </script>
+</body>
+</html>
